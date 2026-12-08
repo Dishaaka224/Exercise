@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-public class StudentService
+public class StudentService : IStudentService
 {
     private List<Student> student;
 
@@ -13,5 +13,10 @@ public class StudentService
     public void AddStudent(Student student)
     {
         this.student.Add(student);
+    }
+
+    public List<Student> GetAllStudents()
+    {
+        return student;
     }
 }
