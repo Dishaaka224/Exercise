@@ -1,11 +1,14 @@
 ﻿using System;
 
-class Program
+namespace Exercise
 {
-    static void Main(string[] args)
+    class Program
     {
-        var studentService = new StudentService();
-        var student = new Student { Id = 1, Name = "Dilshod", Age = 20 };
-        studentService.AddStudent(student);
+        static void Main(string[] args)
+        {
+            var studentService = new StudentService();
+            var student = new Student { Id = 1, Name = "Dilshod", Age = 20 };
+            studentService.AddStudent(student);
+        }
     }
 }
