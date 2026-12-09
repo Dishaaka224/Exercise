@@ -5,8 +5,6 @@ namespace Models
     public class Data
     {
         public static List<Student> Students { get; set; }  
-
-
         static Data()
         {
             Students = new List<Student>

@@ -1,65 +1,88 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Models;
 
-public class StudentService : Data, IStudentService
+namespace Exercise
 {
-    private List<Student> students;
-
-    public StudentService()
+    public class StudentNotFoundException : Exception
     {
-        students = new List<Student>();
-    }
-    public void AddStudent(Student student)
-    {
-        if (string.IsNullOrWhiteSpace(student.Name))
-        {
-            throw new ArgumentException("Student name cannot be empty.");
-        }
-        if (string.IsNullOrWhiteSpace(student.Id.ToString()))
-        {
-            throw new ArgumentException("Student ID cannot be empty.");
-        }
-        this.students.Add(student);
+        public StudentNotFoundException(int id)
+            : base($"Id={id} bo'lgan student topilmadi") { }
     }
 
-    public List<Student> GetAllStudents()
+    public class StudentService
     {
-        return students;
-    }
-    public List<Student> GetStudentsById(int id)
-    {
-        var student = students.SingleOrDefault(s => s.Id == id);
+        private readonly List<Student> students = new();
 
-    if (students == null)
-        throw new Exception($"Id={id} bo'lgan student topilmadi");
+        private static void Validate(Student student)
+        {
+            if (student == null)
+                throw new ArgumentNullException(nameof(student));
+            if (string.IsNullOrWhiteSpace(student.Name))
+                throw new ArgumentException("Ism bo'sh bo'lishi mumkin emas");
+            if (student.Age < 0 || student.Age > 120)
+                throw new ArgumentException("Yosh noto'g'ri");
+        }
 
-    return students;
-    }
-    
-    public void Add(Student student)
-    {
-        if (string.IsNullOrWhiteSpace(student.Name))
+        public List<Student> GetAll()
         {
-            throw new ArgumentException("Student name cannot be empty.");
+            return students.ToList();
         }
-        if (string.IsNullOrWhiteSpace(student.Id.ToString()))
-        {
-            throw new ArgumentException("Student ID cannot be empty.");
-        }
-        this.students.Add(student);
-    }
 
-    public void AddMany(List<Student> students)
-    {
-        if (students == null || students.Count == 0)
+        public Student GetById(int id)
         {
-            throw new ArgumentException("Student list cannot be empty.");
+            var student = students.SingleOrDefault(s => s.Id == id);
+
+            if (student == null)
+                throw new StudentNotFoundException(id);
+
+            return student;
         }
-        foreach (var student in students)
+
+        public void Add(Student student)
         {
-            Add(student);
+            Validate(student);
+
+            if (students.Any(s => s.Id == student.Id))
+                throw new ArgumentException($"Id={student.Id} bo'lgan student allaqachon mavjud");
+
+            students.Add(student);
+        }
+
+        public void AddMany(IEnumerable<Student> newStudents)
+        {
+            if (newStudents == null)
+                throw new ArgumentNullException(nameof(newStudents));
+
+            var list = newStudents.ToList();
+
+            foreach (var student in list)
+                Validate(student);
+
+            var duplicate = list.GroupBy(s => s.Id).FirstOrDefault(g => g.Count() > 1);
+            if (duplicate != null)
+                throw new ArgumentException($"Ro'yxatda Id={duplicate.Key} takrorlangan");
+
+            var existing = list.FirstOrDefault(n => students.Any(s => s.Id == n.Id));
+            if (existing != null)
+                throw new ArgumentException($"Id={existing.Id} bo'lgan student allaqachon mavjud");
+
+            students.AddRange(list);
+        }
+
+        public void Update(Student updated)
+        {
+            Validate(updated);
+
+            var student = GetById(updated.Id);
+            student.Name = updated.Name;
+            student.Age = updated.Age;
+        }
+
+        public void Remove(int id)
+        {
+            var student = GetById(id);
+            students.Remove(student);
         }
     }
 }
